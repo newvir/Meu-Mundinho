@@ -4,8 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mundinho Terra</title>
-<meta name="description" content="Simulador do planeta Terra em um mapa contínuo, do globo até a rua, parecido com um mapa online. Tem países, estados, 138 mil cidades, estradas, climas, estações, aviões, navios e ciclones, com regras que podem ser mudadas e uma versão leve e outra completa. De perto aparecem prédios, carros e pessoas com rotina, além de acidentes, crimes e desastres simulados.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@600&display=swap">
+<meta name="description" content="Simulador do planeta Terra em um mapa contínuo, do globo até a rua, parecido com um mapa online. Tem países, estados, 138 mil cidades, estradas, climas, estações, aviões, navios e ciclones, com regras que podem ser mudadas e uma versão leve e outra completa. Também simula a Terra plana, oca, côncava, geocêntrica e em rosquinha, como cada teoria descreve. De perto aparecem prédios, carros e pessoas com rotina, além de acidentes, crimes e desastres simulados.">
 <style>
 /* mesma cara do Mundinho 10 km: mapa em tela cheia, relógio no topo, controles embaixo, ficha ao lado */
 :root{--panel:#fff;--fg:#1d2730;--mute:#56646f;--line:#d7dde2;--acc:#0b6e69;--accfg:#fff;--bad:#c92a2a;color-scheme:light;--font:"Figtree",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
@@ -67,6 +66,7 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:6px
 .li{display:flex;flex-wrap:wrap;gap:6px}
 .ln{border:0;padding:0;min-height:0;text-decoration:underline;color:inherit}.sc{max-height:186px;overflow:auto}
 .rt{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:5px 8px;border-radius:6px}.rt b{font:600 13px/1.6 var(--mono)}.rt.on{background:var(--acc);color:var(--accfg)}.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.tv{width:100%;border-collapse:collapse;font-size:13px}.tv th{text-align:left;font-weight:600;color:var(--mute)}.tv th,.tv td{padding:5px 6px 5px 0;border-bottom:1px solid var(--line);vertical-align:top}.tv .dif{color:var(--bad);font-weight:700}
 .go{width:100%;background:var(--acc);color:var(--accfg);border-color:var(--acc)}
 .lg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;padding:8px 2px}
 #in{position:absolute;left:50%;transform:translateX(-50%);bottom:178px;background:var(--acc);color:var(--accfg);border:0;padding:0 18px;box-shadow:0 2px 12px #0006;z-index:1}
@@ -83,12 +83,14 @@ dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:6px
 <div class="box" id="leg" hidden></div>
 <div class="box" id="toast" role="status" hidden></div>
 <div class="box" id="bar">
-<div><span id="sp" style="display:contents"></span><select id="ver" aria-label="Versão"><option value="leve">Versão: leve</option><option value="completa">Versão: completa</option></select></div>
-<div><select id="lay" aria-label="Camada do mapa"><option value="0">Mapa: natural</option><option value="1">Mapa: países</option><option value="2">Mapa: climas</option><option value="3">Mapa: temperatura</option><option value="4">Mapa: bem-estar</option><option value="5">Mapa: fronteiras</option></select><button id="bw">Regras do planeta</button><button id="bc">Regras dos climas</button><button id="be">Provocar evento</button><button id="bl">Ocorrências</button><button id="bn">Rua 07:12 (+3 h)</button><button id="br">Seguir um avião</button></div>
+<div><select id="mw" aria-label="Formato da Terra"><option value="globo">Terra: globo</option><option value="real">Terra: real (geoide)</option><option value="plana">Terra: plana</option><option value="oca">Terra: oca</option><option value="concava">Terra: côncava</option><option value="geo">Terra: geocêntrica</option><option value="rosca">Terra: rosquinha</option></select><button id="mt">Sobre este formato</button><span id="sp" style="display:contents"></span><select id="ver" aria-label="Versão"><option value="leve">Versão: leve</option><option value="completa">Versão: completa</option></select></div>
+<div><select id="lay" aria-label="Camada do mapa"><option value="0">Mapa: natural</option><option value="1">Mapa: países</option><option value="2">Mapa: climas</option><option value="3">Mapa: temperatura</option><option value="4">Mapa: bem-estar</option><option value="5">Mapa: fronteiras</option></select><button id="bb" class="go" style="width:auto">Brincar</button><button id="bs" aria-pressed="false">Som: desligado</button><button id="bw">Regras do planeta</button><button id="bc">Regras dos climas</button><button id="be">Provocar evento</button><button id="bl">Ocorrências</button><button id="bn">Rua 07:12 (+3 h)</button><button id="br">Seguir um avião</button></div>
 </div>
 <section id="city" hidden><header><button id="back">← Planeta</button><b id="cn"></b></header></section>
 </div>
 <script src="data.js"></script>
+<script src="imagens.js"></script>
+<script src="geoide.js"></script>
 <script src="mundo.js"></script>
 </body>
 </html>
