@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mundinho Terra</title>
+<meta name="description" content="Simulador do planeta Terra em um mapa contínuo, do globo até a rua, parecido com um mapa online. Tem países, estados, 138 mil cidades, estradas, climas, estações, aviões, navios e ciclones, com regras que podem ser mudadas e uma versão leve e outra completa. De perto aparecem prédios, carros e pessoas com rotina, além de acidentes, crimes e desastres simulados.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=IBM+Plex+Mono:wght@600&display=swap">
+<style>
+/* mesma cara do Mundinho 10 km: mapa em tela cheia, relógio no topo, controles embaixo, ficha ao lado */
+:root{--panel:#fff;--fg:#1d2730;--mute:#56646f;--line:#d7dde2;--acc:#0b6e69;--accfg:#fff;--bad:#c92a2a;color-scheme:light;--font:"Figtree",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--panel:#1a232b;--fg:#e8eef2;--mute:#9aabb8;--line:#33424e;--acc:#4cc7bd;--accfg:#07201e;--bad:#ff8787;color-scheme:dark}}
+:root[data-theme="dark"]{--panel:#1a232b;--fg:#e8eef2;--mute:#9aabb8;--line:#33424e;--acc:#4cc7bd;--accfg:#07201e;--bad:#ff8787;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#0a1216;color:var(--fg);font:14px/1.5 var(--font);overflow:hidden}
+[hidden]{display:none!important}
+#wrap{position:relative;height:100%;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#c{touch-action:none;cursor:grab}
+.box{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 12px #0005}
+button,select,input{font:600 14px var(--font);color:var(--fg)}
+button,select{background:transparent;border:1px solid var(--line);border-radius:7px;padding:0 12px;min-height:40px;cursor:pointer}
+select{background:var(--panel)}
+button[aria-pressed=true]{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap">
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="c" aria-label="Globo terrestre simulado. Arraste para girar, use a roda ou a pinça para aproximar."></canvas>
+<style>
+#top{top:10px;left:10px;padding:8px 12px;max-width:calc(100% - 70px)}
+#clock{font:600 20px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+#stats{font-size:13px;color:var(--mute);margin-top:3px}
+#zoom{top:10px;right:10px;display:flex;flex-direction:column;overflow:hidden;z-index:2}
+#zoom button{border:0;border-radius:0;font-size:19px;width:44px;height:44px;padding:0}
+#find{position:relative;margin-top:7px;display:flex;gap:6px}
+#q{width:100%;max-width:230px;min-height:40px;border:1px solid var(--line);border-radius:7px;background:transparent;padding:0 10px;font-size:16px;font-weight:400}
+#sg{margin-top:6px;max-width:320px}#sg button{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:7px 4px}#sg .m{font-weight:400}
+#mig{left:50%;transform:translateX(-50%);top:10px;padding:4px 12px;white-space:nowrap;max-width:calc(100% - 860px);overflow:hidden;text-overflow:ellipsis;z-index:1}#mig button{border:0;padding:0 2px;min-height:32px}
+@media(max-width:1240px){#mig{left:10px;transform:none;top:auto;bottom:118px;max-width:calc(100% - 20px)}}
+#boot{inset:auto 0 45% 0;margin:auto;width:max-content;max-width:90%;padding:12px 18px}
+</style>
+<div class="box" id="top"><div id="clock">Mundinho Terra</div><div id="stats">Escala 1:100. A volta ao mundo tem 400 km.</div>
+<div id="find"><input id="q" placeholder="País, estado ou cidade" aria-label="Buscar país, estado ou cidade" autocomplete="off"></div><div id="sg" hidden></div></div>
+<div class="box" id="mig" hidden></div>
+<div class="box" id="zoom"><button id="zi" aria-label="Aproximar">+</button><button id="zo" aria-label="Afastar">−</button><button id="zf" aria-label="Ver o planeta inteiro">⤢</button></div>
+<div class="box" id="boot">Carregando o planeta…</div>
+<style>
+#side{top:158px;right:10px;max-height:calc(100% - 278px);width:340px;overflow:auto;padding:14px;z-index:1}
+#side h2{margin:0;font-size:22px;line-height:1.15;padding-right:44px}
+#side h3{margin:16px 0 6px;font-size:14px}
+#side p{margin:4px 0}
+#side .x{position:absolute;right:8px;top:8px;width:40px;padding:0;border:0;font-size:20px}
+.m{color:var(--mute)}
+.k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.k b{display:block;font:600 19px/1.2 var(--mono)}.k span{font-size:13px;color:var(--mute)}
+.cl{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:6px 0}
+.cr{display:flex;align-items:baseline;gap:8px;margin:3px 0}.cr i{flex:none;width:11px;height:11px;border-radius:3px}.cr b{margin-left:auto;font-weight:600}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:6px 0}dt{color:var(--mute)}dd{margin:0}
+.f{display:block;margin:10px 0}.f span{display:flex;justify-content:space-between;gap:8px}.f output{font:600 13px var(--mono);white-space:nowrap}
+.f input{width:100%;height:30px;margin:0;accent-color:var(--acc)}
+.seg{display:flex;gap:4px}.seg button{flex:1;padding:0 4px;min-height:40px}
+.li{display:flex;flex-wrap:wrap;gap:6px}
+.ln{border:0;padding:0;min-height:0;text-decoration:underline;color:inherit}.sc{max-height:186px;overflow:auto}
+.rt{display:grid;grid-template-columns:52px minmax(0,1fr);gap:8px;padding:5px 8px;border-radius:6px}.rt b{font:600 13px/1.6 var(--mono)}.rt.on{background:var(--acc);color:var(--accfg)}.pt{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.go{width:100%;background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+.lg button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;font-weight:400;padding:8px 2px}
+#in{position:absolute;left:50%;transform:translateX(-50%);bottom:178px;background:var(--acc);color:var(--accfg);border:0;padding:0 18px;box-shadow:0 2px 12px #0006;z-index:1}
+#leg{left:10px;bottom:120px;padding:8px 10px;font-size:13px;width:210px}
+#toast{left:50%;transform:translateX(-50%);bottom:126px;padding:8px 14px;pointer-events:none;max-width:calc(100% - 32px);z-index:3}
+#bar{left:10px;right:10px;bottom:10px;padding:7px;display:flex;flex-direction:column;gap:6px;z-index:2}
+#bar div{display:flex;gap:6px;overflow-x:auto;justify-content:safe center;scrollbar-width:none}#bar select{flex:none}#bar button{white-space:nowrap;flex:none}
+@media(max-width:760px){#side{top:auto;left:10px;width:auto;max-height:46%;bottom:116px}#side:not([hidden])~#in{bottom:auto;top:165px}#leg{display:none}#stats{font-size:13px}#clock{font-size:17px}}
+@media(max-height:560px) and (min-width:761px){#side{top:10px;right:64px;max-height:calc(100% - 130px)}}
+#city{position:absolute;inset:0;z-index:9;background:var(--panel);display:flex;flex-direction:column}
+#city header{display:flex;align-items:center;gap:12px;padding:7px 10px;border-bottom:1px solid var(--line)}#city iframe{flex:1;border:0;width:100%}
+</style>
+<aside class="box" id="side" hidden></aside>
+<div class="box" id="leg" hidden></div>
+<div class="box" id="toast" role="status" hidden></div>
+<div class="box" id="bar">
+<div><span id="sp" style="display:contents"></span><select id="ver" aria-label="Versão"><option value="leve">Versão: leve</option><option value="completa">Versão: completa</option></select></div>
+<div><select id="lay" aria-label="Camada do mapa"><option value="0">Mapa: natural</option><option value="1">Mapa: países</option><option value="2">Mapa: climas</option><option value="3">Mapa: temperatura</option><option value="4">Mapa: bem-estar</option><option value="5">Mapa: fronteiras</option></select><button id="bw">Regras do planeta</button><button id="bc">Regras dos climas</button><button id="be">Provocar evento</button><button id="bl">Ocorrências</button><button id="bn">Rua 07:12 (+3 h)</button><button id="br">Seguir um avião</button></div>
+</div>
+<section id="city" hidden><header><button id="back">← Planeta</button><b id="cn"></b></header></section>
+</div>
+<script src="data.js"></script>
+<script src="mundo.js"></script>
+</body>
+</html>
